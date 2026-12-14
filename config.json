@@ -1,0 +1,6 @@
+{
+  "label": "HL Calc",
+  "icon": "hlcalc.png",
+  "launch": "launch.sh",
+  "description": "Scientific/basic calculator in Python 2 and Pygame for 640x480"
+}
