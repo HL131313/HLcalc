@@ -316,7 +316,6 @@ def draw_keypad_symbol(surface, label, bx, by, btn_w, btn_h, color, font_btn):
     cy = by + (btn_h // 2)
 
     if label == "/":
-        # Draw division symbol geometrically to avoid missing font glyphs
         pygame.draw.line(surface, color, (cx - 8, cy), (cx + 8, cy), 3)
         pygame.draw.circle(surface, color, (cx, cy - 8), 2)
         pygame.draw.circle(surface, color, (cx, cy + 8), 2)
@@ -332,6 +331,26 @@ def draw_keypad_symbol(surface, label, bx, by, btn_w, btn_h, color, font_btn):
         txt_s,
         (bx + (btn_w - txt_s.get_width()) // 2, by + (btn_h - txt_s.get_height()) // 2),
     )
+
+
+def draw_expr_text(surface, expr, x, y, color, font_expr):
+    cur_x = x
+    h = font_expr.get_height()
+    cy = y + (h // 2)
+    for ch in expr:
+        if ch == "/":
+            pygame.draw.line(surface, color, (cur_x + 2, cy), (cur_x + 14, cy), 2)
+            pygame.draw.circle(surface, color, (cur_x + 8, cy - 6), 2)
+            pygame.draw.circle(surface, color, (cur_x + 8, cy + 6), 2)
+            cur_x += 18
+        elif ch == "-":
+            pygame.draw.line(surface, color, (cur_x + 2, cy), (cur_x + 14, cy), 2)
+            cur_x += 18
+        else:
+            glyph = "x" if ch == "*" else ch
+            s = font_expr.render(glyph, True, color)
+            surface.blit(s, (cur_x, y))
+            cur_x += s.get_width()
 
 
 def get_battery_pct():
@@ -748,7 +767,7 @@ def main():
 
         # Input display (backspace with X)
         pygame.draw.rect(screen, pal["primary"], (12, 44, WIDTH - 24, 112), 1)
-        screen.blit(font_expr.render(state.expr, True, pal["text"]), (22, 54))
+        draw_expr_text(screen, state.expr, 22, 54, pal["text"], font_expr)
         cur_hint = font_small.render(
             "Digits: %d (Max %d)" % (len(state.expr), MAX_DIGITOS),
             True,
