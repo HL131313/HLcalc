@@ -34,7 +34,7 @@ STATUS_TIMEOUT_SEC = 2.5
 AXIS_THRESHOLD = 0.7
 AXIS_COOLDOWN_SEC = 0.35
 
-DEFAULT_STATUS_MSG = "A: ok | X: apagar | Y: som | L2: tema | B: sair"
+DEFAULT_STATUS_MSG = "A: ok | X: del | Y: audio | L2: theme | B: quit"
 
 BASE_PALETTES = [
     {
@@ -316,7 +316,7 @@ def draw_keypad_symbol(surface, label, bx, by, btn_w, btn_h, color, font_btn):
     cy = by + (btn_h // 2)
 
     if label == "/":
-        # Simbolo de divisao desenhado via geometria para nao depender de glifo ausente
+        # Draw division symbol geometrically to avoid missing font glyphs
         pygame.draw.line(surface, color, (cx - 8, cy), (cx + 8, cy), 3)
         pygame.draw.circle(surface, color, (cx, cy - 8), 2)
         pygame.draw.circle(surface, color, (cx, cy + 8), 2)
@@ -691,7 +691,7 @@ def main():
                 elif action == "MUTE":
                     if not music_loaded:
                         status_msg, status_expires = set_status(
-                            "Sem audio.", 2.0
+                            "No audio.", 2.0
                         )
                     else:
                         mute_music = not mute_music
@@ -701,7 +701,7 @@ def main():
                             pass
                         save_config(palette_idx, mute_music)
                         status_msg, status_expires = set_status(
-                            "Som: %s" % ("MUDO" if mute_music else "LIGADO"),
+                            "Audio: %s" % ("MUTED" if mute_music else "ON"),
                             2.0,
                         )
                 elif action == "A":
@@ -710,13 +710,13 @@ def main():
                     if ev_res == "Error":
                         status_msg, status_expires = set_status("Error", 2.0)
                     elif ev_res == "OK":
-                        status_msg, status_expires = set_status("Calculado", 1.5)
+                        status_msg, status_expires = set_status("Calculated", 1.5)
                 elif action == "THEME":
                     palette_idx = (palette_idx + 1) % len(PALETTES)
                     pal = PALETTES[palette_idx]
                     save_config(palette_idx, mute_music)
                     status_msg, status_expires = set_status(
-                        "Tema: %s" % pal["name"], 2.5
+                        "Theme: %s" % pal["name"], 2.5
                     )
                 elif action == "B":
                     save_config(palette_idx, mute_music)
@@ -732,13 +732,13 @@ def main():
         pal = PALETTES[palette_idx]
         screen.fill(pal["bg"])
 
-        # Top title bar (HL Top style)
+        # Top title bar
         pygame.draw.rect(screen, pal["primary_dim"], (0, 0, WIDTH, 36))
         pygame.draw.line(screen, pal["primary"], (0, 36), (WIDTH, 36), 2)
         screen.blit(font_title.render(APP_NAME, True, pal["primary"]), (14, 6))
 
         bat_label = ("B: %d%%" % bat_pct) if bat_pct is not None else "B: N/A"
-        audio_tag = "MUDO" if mute_music else ("SOM" if music_loaded else "SEM-SOM")
+        audio_tag = "MUTED" if mute_music else ("AUDIO" if music_loaded else "NO-AUDIO")
         right_info = font_small.render(
             "%s | %s | %s" % (bat_label, audio_tag, pal["name"]),
             True,
@@ -750,7 +750,7 @@ def main():
         pygame.draw.rect(screen, pal["primary"], (12, 44, WIDTH - 24, 112), 1)
         screen.blit(font_expr.render(state.expr, True, pal["text"]), (22, 54))
         cur_hint = font_small.render(
-            "Digitos: %d (Max %d)" % (len(state.expr), MAX_DIGITOS),
+            "Digits: %d (Max %d)" % (len(state.expr), MAX_DIGITOS),
             True,
             pal["muted"],
         )
